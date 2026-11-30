@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Republic's Last 72 Hours</title>
+<style>
+:root{
+  --bg:#0b1220;--panel:#131e30;--panel2:#19263b;
+  --line:#293950;--text:#edf3fc;--muted:#9db0c9;
+  --teal:#39d0ba;--amber:#f3b64a;--red:#f17070;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Inter,Segoe UI,Arial,sans-serif;line-height:1.55
+}
+button,select{font:inherit}
+button{
+  border:0;border-radius:10px;padding:12px 17px;
+  background:var(--teal);color:#06241f;font-weight:800;
+  cursor:pointer;transition:.15s
+}
+button:hover{filter:brightness(1.12);transform:translateY(-1px)}
+button:disabled{opacity:.35;cursor:not-allowed;transform:none}
+button.secondary{background:#26364d;color:var(--text)}
+button.warn{background:var(--amber);color:#281c07}
+button.danger{background:var(--red);color:#290b0b}
+.wrap{max-width:1200px;margin:auto;padding:20px}
+header{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:15px;flex-wrap:wrap;padding:18px 0;border-bottom:1px solid var(--line)
+}
+.brand{font-weight:900;letter-spacing:1px}
+.brand span{color:var(--teal)}
+.small{font-size:.85rem;color:var(--muted)}
+h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.12;margin:15px 0}
+h2{font-size:1.35rem;margin:0 0 10px}
+h3{margin:0 0 7px;font-size:1.05rem}
+p{margin:8px 0}
+.panel{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:16px;padding:20px;margin:15px 0
+}
+.hero{
+  padding:36px 24px;border-radius:20px;
+  background:linear-gradient(135deg,#14283a,#172d3c 50%,#172237);
+  border:1px solid #314b5d;margin:22px 0
+}
+.hero .eyebrow{color:var(--teal);font-weight:800;letter-spacing:2px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.stat{
+  background:var(--panel2);border:1px solid var(--line);
+  border-radius:12px;padding:14px
+}
+.stat strong{font-size:1.5rem;display:block}
+.stat span{color:var(--muted);font-size:.85rem}
+.bar{height:8px;background:#26364b;border-radius:10px;overflow:hidden;margin-top:8px}
+.bar div{height:100%;background:var(--teal);transition:width .3s}
+.role{
+  background:var(--panel2);border:1px solid var(--line);
+  border-radius:14px;padding:15px;margin:10px 0
+}
+.role.active{border-color:var(--teal)}
+.tag{
+  display:inline-block;padding:4px 9px;border-radius:30px;
+  background:#24344a;color:var(--muted);font-size:.8rem;margin:3px
+}
+.tag.teal{color:var(--teal);background:#143b3a}
+.tag.amber{color:var(--amber);background:#40341d}
+.tag.red{color:var(--red);background:#3b242a}
+.choice{
+  display:block;text-align:left;width:100%;background:var(--panel2);
+  color:var(--text);border:1px solid var(--line);
+  padding:15px;margin:10px 0;border-radius:12px
+}
+.choice:hover{border-color:var(--teal)}
+.choice.selected{border-color:var(--teal);background:#18363b}
+.choice .cost{font-size:.85rem;color:var(--amber);margin-top:5px}
+.map{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:10px;margin-top:15px
+}
+.district{
+  border:1px solid var(--line);border-radius:13px;
+  background:var(--panel2);padding:14px;text-align:center
+}
+.district .symbol{font-size:1.7rem}
+.district.dangerzone{border-color:#a24e55}
+.district.safe{border-color:#328a7c}
+.district h3{margin-top:5px}
+.timeline{border-left:2px solid var(--teal);padding-left:15px}
+.logitem{padding:10px 0;border-bottom:1px solid var(--line)}
+.muted{color:var(--muted)}
+.warning{color:var(--amber)}
+.success{color:var(--teal)}
+footer{padding:20px 0;color:var(--muted);text-align:center;font-size:.8rem}
+.hidden{display:none!important}
+input,select{
+  background:#0e1828;color:var(--text);
+  border:1px solid var(--line);border-radius:10px;padding:12px
+}
+select{width:100%}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+@media(max-width:750px){
+ .grid,.grid3{grid-template-columns:1fr}
+ .map{grid-template-columns:repeat(2,1fr)}
+ .wrap{padding:12px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">NAVIRA <span>EMERGENCY COMMAND</span></div>
+  <div class="small">POLICY INSTITUTIONS SIMULATION · 72 HOURS</div>
+</header>
+
+<div id="startScreen">
+  <div class="hero">
+    <div class="eyebrow">INSTITUTIONAL CRISIS SIMULATION</div>
+    <h1>THE REPUBLIC'S<br>LAST 72 HOURS</h1>
+    <p>A catastrophic cyclone has struck the fictional Indian state of Navira.
+    Roads are collapsing, hospitals are overwhelmed, information is unreliable,
+    and institutions must work together before the next disaster strikes.</p>
+    <p><strong>You do not control one superhero.</strong> You control institutions
+    with different mandates, resources, procedures and limitations.</p>
+  </div>
+  <div class="panel">
+    <h2>Configure the simulation</h2>
+    <label for="players">Number of players</label>
+    <select id="players">
+      <option value="4">4 players</option>
+      <option value="5">5 players</option>
+      <option value="6">6 players</option>
+    </select>
+    <p class="small">Players share one device. Each institution takes its turn
+    and passes the device to the next player.</p>
+    <div class="actions">
+      <button onclick="startGame()">Begin the crisis</button>
+      <button class="secondary" onclick="showRules()">How to play</button>
+    </div>
+  </div>
+</div>
+
+<div id="rulesScreen" class="hidden">
+  <div class="panel">
+    <h2>How to play</h2>
+    <p>1. Assign institutions to players.</p>
+    <p>2. Complete six rounds, each representing 12 hours.</p>
+    <p>3. Each institution chooses one action during each round.</p>
+    <p>4. Actions may consume funds, personnel, logistics or information.</p>
+    <p>5. Some decisions change future rounds permanently.</p>
+    <p>6. Institutions may cooperate, but their mandates and constraints matter.</p>
+    <p>7. The goal is not simply to maximize one score. Protect citizens,
+    preserve trust, ensure fair relief, and maintain institutional legitimacy.</p>
+    <button onclick="hideRules()">Return</button>
+  </div>
+</div>
+
+<div id="gameScreen" class="hidden">
+  <div class="hero">
+    <div class="eyebrow" id="roundLabel"></div>
+    <h1 id="roundTitle"></h1>
+    <p id="roundStory"></p>
+    <div id="eventTag"></div>
+  </div>
+
+  <div class="grid3" id="stats"></div>
+
+  <div class="panel">
+    <h2>Navira — affected districts</h2>
+    <p class="small">District conditions change as decisions are made.</p>
+    <div class="map" id="map"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Institutional command</h2>
+    <div id="roleInfo"></div>
+  </div>
+
+  <div class="panel">
+    <h2 id="turnTitle">Institution's decision</h2>
+    <p id="turnDescription"></p>
+    <div id="choices"></div>
+    <div class="actions">
+      <button id="actionBtn" onclick="confirmAction()" disabled>Confirm decision</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Coordination requests</h2>
+    <p class="small">Institutional coordination requires mutual agreement.
+    In this pass-and-play version, the acting institution may initiate one
+    coordination action per round.</p>
+    <div id="coordination"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Decision history</h2>
+    <div class="timeline" id="history"></div>
+  </div>
+</div>
+
+<div id="handoffScreen" class="hidden">
+  <div class="hero">
+    <div class="eyebrow">INSTITUTIONAL HANDOFF</div>
+    <h1>Pass the command.</h1>
+    <p id="handoffText"></p>
+    <p>Pass the device to the next institutional representative.
+    They should read their briefing privately before making a decision.</p>
+    <button onclick="nextTurn()">Continue</button>
+  </div>
+</div>
+
+<div id="endScreen" class="hidden">
+  <div class="hero">
+    <div class="eyebrow">72 HOURS COMPLETE</div>
+    <h1 id="endTitle"></h1>
+    <p id="endStory"></p>
+  </div>
+  <div class="grid3" id="endStats"></div>
+  <div class="panel">
+    <h2>Institutional learning debrief</h2>
+    <div id="debrief"></div>
+  </div>
+  <div class="panel">
+    <h2>Full decision history</h2>
+    <div id="endHistory"></div>
+  </div>
+  <button onclick="restart()">Restart simulation</button>
+</div>
+
+<footer>THE REPUBLIC'S LAST 72 HOURS · A PUBLIC POLICY LEARNING GAME</footer>
+</div>
+
+<script>
+const institutions=[
+ {
+  id:"executive",name:"State Executive",leader:"Chief Secretary",
+  short:"State-level coordination and directives",
+  mandate:"Coordinate departments, authorize emergency priorities and resolve state-level disputes.",
+  restriction:"Cannot directly implement every district operation. Directives depend on institutional capacity and cooperation.",
+  actions:[
+   {name:"Centralize emergency command",desc:"Issue unified directives and standardize priorities across institutions.",cost:{funds:2,personnel:1},effect:{coordination:12,stability:8},note:"Centralized command improves coordination but may slow local flexibility.",flag:"centralized"},
+   {name:"Delegate operational authority",desc:"Allow districts to adapt response measures to local conditions.",cost:{funds:1,personnel:1},effect:{coordination:7,trust:4},note:"Local discretion improves adaptability, but coordination may remain uneven.",flag:"delegated"},
+   {name:"Emergency funding authorization",desc:"Release funds for immediate response and procurement.",cost:{funds:0,personnel:1},effect:{funds:8,stability:5},note:"Additional funds become available.",flag:"funding"}
+  ]
+ },
+ {
+  id:"district",name:"District Administration",leader:"District Collector",
+  short:"District-level implementation and logistics",
+  mandate:"Coordinate evacuation, relief distribution, field implementation and district operations.",
+  restriction:"Dependent on available supplies, staff and interdepartmental permissions.",
+  actions:[
+   {name:"Prioritize vulnerable communities",desc:"Evacuate elderly people, children and high-risk settlements first.",cost:{personnel:2,logistics:2},effect:{risk:-12,coverage:10,trust:6},note:"Vulnerable communities receive prioritized evacuation.",flag:"vulnerable"},
+   {name:"Rapid mass evacuation",desc:"Evacuate large numbers quickly using available transport.",cost:{personnel:3,logistics:3},effect:{risk:-16,coverage:8,stability:3},note:"Large-scale evacuation reduces immediate risk.",flag:"mass"},
+   {name:"Relief camp coordination",desc:"Organize temporary shelters, registration and relief distribution.",cost:{personnel:2,logistics:2},effect:{coverage:12,trust:4},note:"Relief coverage increases.",flag:"camps"}
+  ]
+ },
+ {
+  id:"police",name:"Police Command",leader:"Police Commissioner",
+  short:"Safety, crowd management and field security",
+  mandate:"Maintain public safety, support evacuation, secure relief operations and protect responders.",
+  restriction:"Security actions can create distrust if disproportionate or poorly communicated.",
+  actions:[
+   {name:"Support evacuation routes",desc:"Deploy officers to assist evacuation and traffic management.",cost:{personnel:2,logistics:1},effect:{risk:-8,coordination:5},note:"Evacuation routes become safer.",flag:"routes"},
+   {name:"Secure relief distribution",desc:"Prevent disorder and protect relief supplies.",cost:{personnel:2,logistics:1},effect:{coverage:5,stability:5},note:"Relief distribution security improves.",flag:"security"},
+   {name:"Restrictive crowd-control deployment",desc:"Use a strict security approach to disperse crowds.",cost:{personnel:3},effect:{stability:9,trust:-9},note:"Immediate order improves, but public trust may fall.",flag:"restrictive"}
+  ]
+ },
+ {
+  id:"health",name:"Health Department",leader:"Public Health Director",
+  short:"Medical care, hospitals and disease prevention",
+  mandate:"Protect public health, coordinate hospitals, medicines, sanitation and emergency care.",
+  restriction:"Hospitals face staff, supply and capacity limits. Medical needs cannot be solved by directives alone.",
+  actions:[
+   {name:"Deploy mobile medical units",desc:"Send mobile teams to affected communities.",cost:{personnel:2,logistics:2},effect:{coverage:8,risk:-5},note:"Mobile medical access improves.",flag:"mobile"},
+   {name:"Protect hospital infrastructure",desc:"Prioritize generators, essential medicines and hospital capacity.",cost:{funds:2,logistics:2},effect:{coverage:6,stability:5},note:"Hospitals gain additional resilience.",flag:"hospitals"},
+   {name:"Disease prevention campaign",desc:"Issue verified guidance and organize sanitation measures.",cost:{personnel:1,information:1},effect:{trust:5,coverage:5},note:"Public health information and prevention improve.",flag:"prevention"}
+  ]
+ },
+ {
+  id:"local",name:"Local Government",leader:"Municipal Commissioner",
+  short:"Water, sanitation, roads and local services",
+  mandate:"Maintain local services, drainage, sanitation, water and community-level response.",
+  restriction:"Local infrastructure and budgets may already be damaged or overstretched.",
+  actions:[
+   {name:"Restore drinking water",desc:"Prioritize water distribution and safe drinking-water access.",cost:{logistics:2,personnel:1},effect:{coverage:8,trust:4,risk:-4},note:"Safe water access improves.",flag:"water"},
+   {name:"Clear drainage and roads",desc:"Remove debris and restore critical access routes.",cost:{logistics:3,personnel:2},effect:{coordination:4,risk:-6},note:"Access routes and local infrastructure improve.",flag:"roads"},
+   {name:"Community volunteer network",desc:"Mobilize local volunteers to identify needs and deliver aid.",cost:{personnel:2,information:1},effect:{coverage:8,trust:6},note:"Community participation improves relief reach.",flag:"volunteers"}
+  ]
+ },
+ {
+  id:"media",name:"Media & Civil Oversight",leader:"Public Information & Oversight Panel",
+  short:"Information, transparency and accountability",
+  mandate:"Verify information, scrutinize decisions and communicate public needs and institutional actions.",
+  restriction:"Can expose failures, but incomplete or unverified reporting can intensify panic.",
+  actions:[
+   {name:"Verify and publish situation report",desc:"Publish confirmed information and openly report uncertainties.",cost:{information:2},effect:{trust:10,coordination:4},note:"Verified communication improves trust.",flag:"verified"},
+   {name:"Investigate relief disparities",desc:"Monitor distribution and report exclusion or unfairness.",cost:{information:2,personnel:1},effect:{trust:7,coverage:4},note:"Oversight improves accountability and relief equity.",flag:"oversight"},
+   {name:"Broadcast rapid alerts",desc:"Distribute emergency instructions through multiple channels.",cost:{information:1,personnel:1},effect:{risk:-7,trust:4},note:"Rapid public communication supports response.",flag:"alerts"}
+  ]
+ }
+];
+
+const rounds=[
+ {
+  title:"The Warning",
+  story:"The cyclone is approaching. Coastal districts have received warning messages, but evacuation infrastructure is uneven. Several communities distrust official warnings.",
+  event:"CRISIS: Forecast uncertainty. Some areas may be hit harder than expected.",
+  extra:{risk:5},
+  briefing:"The first 12 hours. Decisions made now determine who can be evacuated and which institutions are prepared.",
+  learning:"Early preparedness and institutional coordination create path dependency. Evacuation, warnings and resource mobilization influence what later decisions are possible."
+ },
+ {
+  title:"The Hospital Crisis",
+  story:"Floodwaters are rising. Hospitals report power failures, staff shortages and rapidly increasing emergency cases.",
+  event:"CRISIS: Hospital generators are failing in two districts.",
+  extra:{risk:7},
+  briefing:"Hours 12–24. Medical response competes with transport, personnel and supply needs.",
+  learning:"Institutional mandates overlap but are not interchangeable. Health capacity depends on logistics, local services, district implementation and coordination."
+ },
+ {
+  title:"The File That Stops",
+  story:"Emergency supplies are delayed. A procurement file is awaiting approvals. Officials disagree about whether procedures can be modified during an emergency.",
+  event:"CRISIS: Procurement bottleneck. Relief supplies are delayed.",
+  extra:{coverage:-3},
+  briefing:"Hours 24–36. SOPs can provide safeguards and consistency, but may constrain action during exceptional conditions.",
+  learning:"SOPs reduce arbitrariness and risk, but rigid procedures can create bottlenecks. Lawful emergency exceptions, accountability and documented discretion matter."
+ },
+ {
+  title:"Political Pressure",
+  story:"Calls arrive demanding relief for politically influential areas. Other communities are still waiting. Officials face informal pressure and conflicting priorities.",
+  event:"CRISIS: Informal influence is affecting allocation discussions.",
+  extra:{trust:-4},
+  briefing:"Hours 36–48. Institutions operate within formal rules and informal norms. Players must decide whether they will resist, accommodate or transparently manage pressure.",
+  learning:"Informal norms include networks, political influence, risk aversion, trust and improvisation. These are not always corruption; they shape real institutional behavior."
+ },
+ {
+  title:"The Viral Rumour",
+  story:"A viral message claims that relief supplies are being withheld and that a dam has collapsed. Residents begin moving toward unsafe roads.",
+  event:"CRISIS: Unverified information is spreading rapidly.",
+  extra:{trust:-6,risk:4},
+  briefing:"Hours 48–60. Communication, verification and institutional credibility are critical.",
+  learning:"Information is an institutional resource. Transparency, verification, public trust and accountability can reinforce or undermine response capacity."
+ },
+ {
+  title:"The Last 12 Hours",
+  story:"The immediate cyclone has passed. Recovery priorities emerge: rebuild infrastructure, restore services, distribute remaining supplies and decide which communities receive assistance first.",
+  event:"CRISIS: Recovery resources are limited. The response now shapes long-term resilience.",
+  extra:{risk:-5},
+  briefing:"Hours 60–72. Recovery decisions reflect earlier resource allocation, institutional trust and preparedness.",
+  learning:"Path dependency: earlier choices shape recovery. Institutions are durable structures, and crisis decisions can create lasting inequalities or resilience."
+ }
+];
+
+let state=null,selected=null,activeRoles=[],turnIndex=0,roundIndex=0;
+
+function startGame(){
+ const count=Number(document.getElementById("players").value);
+ activeRoles=institutions.slice(0,count);
+ state={
+  funds:15,personnel:18,logistics:18,information:12,
+  trust:55,stability:55,risk:70,coverage:10,coordination:30,
+  verified:0,round:0,turn:0,
+  history:[],flags:{},districts:[
+   {name:"Sagar Coast",risk:85,coverage:10,icon:"🌊"},
+   {name:"Nirmal Valley",risk:70,coverage:15,icon:"⛰️"},
+   {name:"Navira City",risk:65,coverage:20,icon:"🏙️"},
+   {name:"Mira Plains",risk:75,coverage:12,icon:"🌾"},
+   {name:"Dakshin Port",risk:80,coverage:10,icon:"⚓"},
+   {name:"Uttar Hills",risk:60,coverage:18,icon:"🌧️"}
+  ]
+ };
+ turnIndex=0;roundIndex=0;selected=null;
+ hide("startScreen");hide("rulesScreen");show("gameScreen");
+ renderRound();
+}
+
+function renderRound(){
+ const r=rounds[roundIndex];
+ document.getElementById("roundLabel").textContent="ROUND "+(roundIndex+1)+" / 6 · "+((roundIndex+1)*12)+" HOURS ELAPSED";
+ document.getElementById("roundTitle").textContent=r.title;
+ document.getElementById("roundStory").textContent=r.story;
+ document.getElementById("eventTag").innerHTML='<span class="tag amber">'+r.event+'</span>';
+ renderStats();renderMap();renderRole();renderChoices();renderCoordination();renderHistory();
+}
+
+function renderStats(){
+ const data=[
+  ["💰","Funds",state.funds],
+  ["👥","Personnel",state.personnel],
+  ["📦","Logistics",state.logistics],
+  ["📡","Information",state.information],
+  ["🤝","Coordination",state.coordination],
+  ["🛡️","Stability",state.stability],
+  ["❤️","Public trust",state.trust],
+  ["⚠️","Citizens at risk",state.risk],
+  ["🏥","Relief coverage",state.coverage]
+ ];
+ document.getElementById("stats").innerHTML=data.map(x=>{
+  const val=clamp(x[2]);
+  return `<div class="stat"><span>${x[0]} ${x[1]}</span><strong>${x[2]}</strong>
+  <div class="bar"><div style="width:${val}%"></div></div></div>`;
+ }).join("");
+}
+
+function renderMap(){
+ document.getElementById("map").innerHTML=state.districts.map(d=>
+ `<div class="district ${d.risk>70?"dangerzone":d.risk<40?"safe":""}">
+ <div class="symbol">${d.icon}</div><h3>${d.name}</h3>
+ <span class="tag red">Risk ${d.risk}</span>
+ <span class="tag teal">Coverage ${d.coverage}</span>
+ </div>`).join("");
+}
+
+function renderRole(){
+ const role=activeRoles[turnIndex];
+ document.getElementById("roleInfo").innerHTML=activeRoles.map((r,i)=>
+ `<div class="role ${i===turnIndex?"active":""}">
+ <h3>${i+1}. ${r.name} ${i===turnIndex?'<span class="tag teal">ACTIVE</span>':''}</h3>
+ <div class="small"><strong>Leader:</strong> ${r.leader}</div>
+ <div class="small">${r.short}</div>
+ </div>`).join("");
+ document.getElementById("turnTitle").textContent=role.name+" — Choose an action";
+ document.getElementById("turnDescription").innerHTML=
+ `<strong>Mandate:</strong> ${role.mandate}<br><br>
+ <strong>Institutional constraint:</strong> ${role.restriction}<br><br>
+ <span class="warning">This institution is currently making its decision.
+ Other players should not interfere.</span>`;
+}
+
+function renderChoices(){
+ const role=activeRoles[turnIndex];
+ const container=document.getElementById("choices");
+ container.innerHTML=role.actions.map((a,i)=>{
+  const costs=Object.entries(a.cost).map(([k,v])=>`${v} ${k}`).join(" · ")||"No resource cost";
+  return `<button class="choice ${selected===i?"selected":""}" onclick="selectChoice(${i})">
+  <h3>${a.name}</h3><p>${a.desc}</p><div class="cost">Cost: ${costs}</div></button>`;
+ }).join("");
+ document.getElementById("actionBtn").disabled=selected===null;
+}
+
+function selectChoice(i){selected=i;renderChoices();}
+
+function confirmAction(){
+ if(selected===null)return;
+ const role=activeRoles[turnIndex],action=role.actions[selected];
+ if(!canPay(action.cost)){alert("Insufficient resources for this action. Choose another.");return;}
+ pay(action.cost);applyEffect(action.effect);state.flags[action.flag]=true;
+ addHistory(role.name+": "+action.name+" — "+action.note);
+ selected=null;
+ if(turnIndex+1<activeRoles.length){
+  turnIndex++;
+  show("handoffScreen");hide("gameScreen");
+  document.getElementById("handoffText").textContent=
+  "Decision completed by "+role.name+". Next: "+activeRoles[turnIndex].name+".";
+ }else{
+  endRound();
+ }
+}
+
+function canPay(cost){
+ return Object.entries(cost).every(([k,v])=>state[k]>=v);
+}
+function pay(cost){
+ Object.entries(cost).forEach(([k,v])=>state[k]-=v);
+}
+function applyEffect(e){
+ for(const [k,v] of Object.entries(e)){
+  if(k==="funds"||k==="personnel"||k==="logistics"||k==="information"){
+   state[k]+=v;
+  }else if(k==="risk"){
+   state.risk+=v;
+  }else if(k==="coverage"){
+   state.coverage+=v;
+  }else if(k==="trust"){
+   state.trust+=v;
+  }else if(k==="stability"){
+   state.stability+=v;
+  }else if(k==="coordination"){
+   state.coordination+=v;
+  }
+ }
+ distributeEffects();
+}
+
+function distributeEffects(){
+ state.districts.forEach(d=>{
+  d.risk=clamp(d.risk+Math.round((state.risk-70)/6));
+  d.coverage=clamp(d.coverage+Math.round((state.coverage-10)/6));
+ });
+ capAll();
+}
+function capAll(){
+ ["trust","stability","risk","coverage","coordination"].forEach(k=>state[k]=clamp(state[k]));
+}
+function clamp(n){return Math.max(0,Math.min(100,n));}
+
+function renderCoordination(){
+ const role=activeRoles[turnIndex];
+ const available=activeRoles.filter(r=>r.id!==role.id);
+ document.getElementById("coordination").innerHTML=`
+ <p><strong>${role.name}</strong> can coordinate with another institution.</p>
+ <select id="coordTarget">${available.map(r=>`<option value="${r.id}">${r.name}</option>`).join("")}</select>
+ <div class="actions">
+ <button class="secondary" onclick="coordAction('request')">Request joint operation</button>
+ <button class="secondary" onclick="coordAction('share')">Share information</button>
+ </div>`;
+}
+
+function coordAction(type){
+ const role=activeRoles[turnIndex],target=document.getElementById("coordTarget").value;
+ const other=institutions.find(r=>r.id===target);
+ if(type==="request"){
+  if(state.personnel<1||state.logistics<1){alert("Requires 1 personnel and 1 logistics.");return;}
+  state.personnel--;state.logistics--;
+  state.coordination+=8;state.coverage+=4;state.stability+=3;
+  addHistory(role.name+" coordinated a joint operation with "+other.name+".");
+ }else{
+  if(state.information<1){alert("Insufficient information resources.");return;}
+  state.information--;state.coordination+=5;state.trust+=3;
+  state.flags.shared=true;
+  addHistory(role.name+" shared information with "+other.name+".");
+ }
+ capAll();renderStats();renderMap();renderHistory();
+}
+
+function endRound(){
+ const event=rounds[roundIndex].extra;
+ applyEffect(event);
+ // Event-specific cumulative consequences and path dependency
+ if(state.flags.centralized&&roundIndex>0){
+  state.coordination+=2;state.stability+=1;
+ }
+ if(state.flags.delegated&&roundIndex>0){
+  state.trust+=1;state.coverage+=1;
+ }
+ if(state.flags.verified&&roundIndex>0){
+  state.trust+=2;
+ }
+ if(state.flags.vulnerable){
+  state.trust+=1;state.coverage+=1;
+ }
+ if(state.flags.hospitals&&roundIndex>1){
+  state.coverage+=1;
+ }
+ if(state.flags.oversight){
+  state.trust+=1;
+ }
+ capAll();
+ state.districts.forEach((d,i)=>{
+  d.risk=clamp(d.risk+Math.round((state.risk-70)/8));
+  d.coverage=clamp(d.coverage+Math.round((state.coverage-10)/8));
+ });
+ addHistory("ROUND "+(roundIndex+1)+" concluded. The crisis continues.");
+ if(roundIndex===5){endGame();return;}
+ roundIndex++;turnIndex=0;selected=null;
+ show("handoffScreen");hide("gameScreen");
+ document.getElementById("handoffText").textContent=
+ "Round "+(roundIndex)+" completed. The next crisis begins: "+rounds[roundIndex].title+".";
+ document.querySelector("#handoffScreen button").onclick=beginNextRound;
+}
+
+function beginNextRound(){
+ show("gameScreen");hide("handoffScreen");renderRound();
+}
+function nextTurn(){
+ show("gameScreen");hide("handoffScreen");
+ renderRound();
+}
+function addHistory(s){state.history.unshift(s);}
+function renderHistory(){
+ document.getElementById("history").innerHTML=state.history.length?
+ state.history.map(x=>`<div class="logitem">${x}</div>`).join(""):
+ "<p class='muted'>No decisions yet.</p>";
+}
+
+function endGame(){
+ hide("gameScreen");hide("handoffScreen");show("endScreen");
+ let score=state.trust+state.stability+state.coverage+state.coordination-state.risk;
+ let title,story;
+ if(state.trust>=70&&state.coverage>=65&&state.coordination>=60&&state.risk<=45){
+  title="Coordinated Resilience";
+  story="Institutions managed to coordinate effectively, protect communities and maintain legitimacy. Cooperation and preparedness created resilient outcomes.";
+ }else if(state.trust<35){
+  title="Efficient but Unaccountable / Distrusted";
+  story="Response decisions may have produced immediate gains, but institutional legitimacy has deteriorated. Citizens question the fairness and transparency of the response.";
+ }else if(state.coverage<35){
+  title="Unequal Recovery";
+  story="Relief failed to reach enough communities. Recovery is uneven, and institutional priorities have left vulnerable populations exposed.";
+ }else if(state.coordination<35){
+  title="Fragmented Response";
+  story="Institutions operated with limited coordination. Mandates, information gaps and competing priorities weakened the collective response.";
+ }else if(state.risk>60){
+  title="Procedural Gridlock and Continued Risk";
+  story="The response was constrained by capacity, coordination and institutional bottlenecks. Citizens remain exposed to significant risk.";
+ }else{
+  title="Fragile Recovery";
+  story="The institutions avoided the worst outcome, but trade-offs remain. The response demonstrates both strengths and limitations.";
+ }
+ document.getElementById("endTitle").textContent=title;
+ document.getElementById("endStory").textContent=story;
+ document.getElementById("endStats").innerHTML=[
+ ["Public trust",state.trust],["Stability",state.stability],
+ ["Relief coverage",state.coverage],["Coordination",state.coordination],
+ ["Citizens at risk",state.risk],["Resources remaining",state.funds+state.personnel+state.logistics+state.information]
+ ].map(x=>`<div class="stat"><span>${x[0]}</span><strong>${x[1]}</strong></div>`).join("");
+ document.getElementById("endHistory").innerHTML=state.history.map(x=>`<div class="logitem">${x}</div>`).join("");
+ renderDebrief(title);
+}
+
+function renderDebrief(title){
+ const lessons=rounds.map((r,i)=>`<div class="role">
+ <h3>${i+1}. ${r.title}</h3><p>${r.learning}</p></div>`).join("");
+ document.getElementById("debrief").innerHTML=`
+ <p><strong>Outcome:</strong> ${title}</p>
+ <p>Institutions are durable, organized structures of rules, roles, procedures,
+ authority, norms and resources through which society makes and implements decisions.</p>
+ <p>In this simulation, formal institutions include the state executive,
+ district administration, police, health department and local government.
+ Media and civil oversight also shape accountability and information.</p>
+ <p><strong>Hierarchy:</strong> Authority and responsibility are distributed
+ across leaders and subordinate units. Central direction and local discretion
+ can produce different trade-offs.</p>
+ <p><strong>Standard Operating Procedures (SOPs):</strong> Rules and routines
+ guide action. They can protect fairness and consistency but may slow emergency
+ response when rigidly applied.</p>
+ <p><strong>Informal norms:</strong> Networks, habits, trust, political
+ influence, risk aversion and improvisation affect behavior alongside formal rules.</p>
+ <p><strong>Leadership:</strong> Leaders can set priorities and organizational
+ culture, but they operate within mandates, resources and institutional constraints.</p>
+ <p><strong>Path dependency:</strong> Early decisions change later opportunities.
+ Centralization, delegation, preparedness, transparency and allocation decisions
+ create consequences that persist.</p>
+ <p><strong>Trade-offs:</strong> Efficiency, fairness, accountability, trust,
+ safety and speed do not always move together.</p>
+ <p><strong>Coordination:</strong> No single institution has every resource or
+ authority required. Outcomes depend on cooperation and information sharing.</p>
+ <hr><h3>Round-by-round learning</h3>${lessons}
+ <hr><h3>Viva discussion questions</h3>
+ <ol>
+ <li>What makes an institution different from an individual actor?</li>
+ <li>Which formal institutions were involved and why?</li>
+ <li>How did hierarchy shape the decisions?</li>
+ <li>Which SOPs helped and which created bottlenecks?</li>
+ <li>How did informal norms affect resource allocation?</li>
+ <li>What examples of path dependency occurred?</li>
+ <li>Why was coordination necessary?</li>
+ <li>Was the response efficient, fair and accountable? Can all three coexist?</li>
+ <li>Which decisions would your group change if it played again?</li>
+ <li>How did leaders influence the institutions without controlling every outcome?</li>
+ </ol>`;
+}
+
+function restart(){
+ state=null;selected=null;turnIndex=0;roundIndex=0;
+ hide("endScreen");show("startScreen");
+}
+function showRules(){show("rulesScreen");hide("startScreen");}
+function hideRules(){hide("rulesScreen");show("startScreen");}
+function show(id){document.getElementById(id).classList.remove("hidden");}
+function hide(id){document.getElementById(id).classList.add("hidden");}
+</script>
+</body>
+</html>
