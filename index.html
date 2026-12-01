@@ -129,15 +129,19 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
     with different mandates, resources, procedures and limitations.</p>
   </div>
   <div class="panel">
-    <h2>Configure the simulation</h2>
+    <h2>Multiplayer room</h2><p class="small">Join from separate devices. Each player chooses a unique institution.</p>
+    <div class="grid"><div><label for="mpName">Player name</label><input id="mpName" placeholder="Your name" maxlength="24"></div><div><label for="mpRole">Institution</label><select id="mpRole"></select></div></div>
+    <div class="actions"><button onclick="createMultiplayerRoom()">Create room</button><button class="secondary" onclick="joinMultiplayerRoom()">Join room</button></div>
+    <div class="grid" style="margin-top:12px"><div><label for="mpCode">Room code</label><input id="mpCode" placeholder="Room code" maxlength="8" style="text-transform:uppercase"></div><div id="mpStatus" class="small" style="align-self:end">Create a room or enter a room code to join.</div></div>
+    <div id="mpLobby" class="hidden"></div><div id="mpHostControls" class="actions hidden"><button class="warn" onclick="startMultiplayerGame()">Start multiplayer game</button></div>
+    <hr><h2>Single-device mode</h2><h2>Configure the simulation</h2>
     <label for="players">Number of players</label>
     <select id="players">
       <option value="4">4 players</option>
       <option value="5">5 players</option>
       <option value="6">6 players</option>
     </select>
-    <p class="small">Players share one device. Each institution takes its turn
-    and passes the device to the next player.</p>
+    <p class="small">Single-device pass-and-play. Use the multiplayer room above to play from separate devices.</p>
     <div class="actions">
       <button onclick="startGame()">Begin the crisis</button>
       <button class="secondary" onclick="showRules()">How to play</button>
@@ -162,7 +166,7 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 
 <div id="gameScreen" class="hidden">
   <div class="hero">
-    <div class="eyebrow" id="roundLabel"></div>
+    <div class="eyebrow" id="roundLabel"></div><div id="mpTurnNotice" class="small"></div>
     <h1 id="roundTitle"></h1>
     <p id="roundStory"></p>
     <div id="eventTag"></div>
@@ -236,6 +240,8 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 <footer>THE REPUBLIC'S LAST 72 HOURS · A PUBLIC POLICY LEARNING GAME</footer>
 </div>
 
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
 const institutions=[
  {
@@ -305,6 +311,24 @@ const institutions=[
   ]
  }
 ];
+
+// Multiplayer backend (Firebase Firestore)
+const firebaseConfig={apiKey:"AIzaSyBfyQ-05rgvQm1c6M9UHrW9U4mLcf438",authDomain:"republics-last-72-hours.firebaseapp.com",projectId:"republics-last-72-hours",storageBucket:"republics-last-72-hours.firebasestorage.app",messagingSenderId:"948788610395",appId:"1:948788610395:web:ab69fb9a4f0bc7334067e",measurementId:"G-9G9Y6KKT7T"};
+firebase.initializeApp(firebaseConfig);const mpDb=firebase.firestore();
+let mpPlayerId=localStorage.getItem("naviraPlayerId");if(!mpPlayerId){mpPlayerId="p_"+Math.random().toString(36).slice(2,11);localStorage.setItem("naviraPlayerId",mpPlayerId);}
+let mpRoomRef=null,mpRoomCode="",mpRoomData=null,mpUnsubscribe=null,mpIsHost=false,mpSyncing=false;
+function mpStatus(t){let el=document.getElementById("mpStatus");if(el)el.textContent=t;}
+function mpSetupRoles(){let sel=document.getElementById("mpRole");if(sel&&!sel.options.length)institutions.forEach(r=>{let o=document.createElement("option");o.value=r.id;o.textContent=r.name;sel.appendChild(o);});}
+function mpCode(){return Math.random().toString(36).slice(2,6).toUpperCase();}function mpName(){return (document.getElementById("mpName").value||"").trim().slice(0,24);}
+async function createMultiplayerRoom(){mpSetupRoles();let name=mpName();if(!name){mpStatus("Enter your name first.");return;}let role=institutions.find(r=>r.id===document.getElementById("mpRole").value);try{let code=mpCode(),ref=mpDb.collection("rooms").doc(code),snap=await ref.get();while(snap.exists){code=mpCode();ref=mpDb.collection("rooms").doc(code);snap=await ref.get();}await ref.set({code,hostId:mpPlayerId,status:"lobby",players:[{id:mpPlayerId,name,roleId:role.id,roleName:role.name,host:true}],activeRoleIds:[],gameState:null,roundIndex:0,turnIndex:0});mpRoomRef=ref;mpRoomCode=code;mpIsHost=true;mpSubscribe();mpStatus("Room created! Share code "+code);}catch(e){mpStatus("Create failed: "+e.message);}}
+async function joinMultiplayerRoom(){mpSetupRoles();let name=mpName(),code=(document.getElementById("mpCode").value||"").trim().toUpperCase();if(!name||!code){mpStatus("Enter your name and room code.");return;}let role=institutions.find(r=>r.id===document.getElementById("mpRole").value);try{let ref=mpDb.collection("rooms").doc(code);await mpDb.runTransaction(async tx=>{let snap=await tx.get(ref);if(!snap.exists)throw Error("Room not found.");let d=snap.data();if(d.status!=="lobby")throw Error("Game has already started.");if(d.players.length>=6)throw Error("Room is full (max 6).");if(d.players.some(p=>p.roleId===role.id))throw Error("Institution already taken; choose another.");if(d.players.some(p=>p.id===mpPlayerId))throw Error("You already joined.");tx.update(ref,{players:[...d.players,{id:mpPlayerId,name,roleId:role.id,roleName:role.name,host:false}]});});mpRoomRef=ref;mpRoomCode=code;mpIsHost=false;mpSubscribe();mpStatus("Joined room. Waiting for host.");}catch(e){mpStatus(e.message||"Join failed.");}}
+function mpSubscribe(){if(mpUnsubscribe)mpUnsubscribe();mpUnsubscribe=mpRoomRef.onSnapshot(snap=>{if(!snap.exists){mpStatus("Room not found.");return;}mpRoomData=snap.data();mpIsHost=mpRoomData.hostId===mpPlayerId;mpRenderLobby();if(mpRoomData.status==="playing"&&mpRoomData.gameState){mpSyncing=true;activeRoles=institutions.filter(r=>mpRoomData.activeRoleIds.includes(r.id));state=mpRoomData.gameState;roundIndex=mpRoomData.roundIndex;turnIndex=mpRoomData.turnIndex;selected=null;hide("startScreen");hide("handoffScreen");show("gameScreen");renderRound();mpSyncing=false;mpStatus(mpMyTurn()?"Your institution's turn.":"Game live — waiting for the active institution.");}if(mpRoomData.status==="finished"&&mpRoomData.gameState){state=mpRoomData.gameState;activeRoles=institutions.filter(r=>mpRoomData.activeRoleIds.includes(r.id));roundIndex=5;hide("gameScreen");hide("handoffScreen");show("endScreen");endGame();}},err=>mpStatus("Sync error: "+err.message));}
+function mpRenderLobby(){let box=document.getElementById("mpLobby"),host=document.getElementById("mpHostControls");box.classList.remove("hidden");host.classList.toggle("hidden",!mpIsHost||mpRoomData.status!=="lobby");box.innerHTML='<div class="role"><h3>Room '+mpRoomCode+' · '+mpRoomData.players.length+'/6 players</h3>'+mpRoomData.players.map(p=>'<p>'+p.name+' — '+p.roleName+(p.host?' (host)':'')+'</p>').join("")+'</div>';document.getElementById("mpCode").value=mpRoomCode;}
+function mpInitial(){return {funds:15,personnel:18,logistics:18,information:12,trust:55,stability:55,risk:70,coverage:10,coordination:30,verified:0,round:0,turn:0,history:[],flags:{},districts:[{name:"Sagar Coast",risk:85,coverage:10,icon:"🌊"},{name:"Nirmal Valley",risk:70,coverage:15,icon:"⛰️"},{name:"Navira City",risk:65,coverage:20,icon:"🏙️"},{name:"Mira Plains",risk:75,coverage:12,icon:"🌾"},{name:"Dakshin Port",risk:80,coverage:10,icon:"⚓"},{name:"Uttar Hills",risk:60,coverage:18,icon:"🌧️"}]};}
+async function startMultiplayerGame(){if(!mpIsHost||!mpRoomData||!mpRoomRef)return;if(mpRoomData.players.length<2){mpStatus("Invite at least one other player.");return;}let ids=mpRoomData.players.map(p=>p.roleId).sort((a,b)=>institutions.findIndex(r=>r.id===a)-institutions.findIndex(r=>r.id===b));await mpRoomRef.update({status:"playing",activeRoleIds:ids,gameState:mpInitial(),roundIndex:0,turnIndex:0});}
+function mpMyTurn(){let r=activeRoles[turnIndex],me=mpRoomData&&mpRoomData.players.find(p=>p.id===mpPlayerId);return !!(r&&me&&r.id===me.roleId);}
+async function mpSave(status="playing"){if(!mpRoomRef||mpSyncing)return;try{await mpRoomRef.update({gameState:state,roundIndex,turnIndex,status});}catch(e){mpStatus("Sync failed: "+e.message);}}
+mpSetupRoles();window.createMultiplayerRoom=createMultiplayerRoom;window.joinMultiplayerRoom=joinMultiplayerRoom;window.startMultiplayerGame=startMultiplayerGame;
 
 const rounds=[
  {
@@ -426,6 +450,7 @@ function renderRole(){
  <div class="small">${r.short}</div>
  </div>`).join("");
  document.getElementById("turnTitle").textContent=role.name+" — Choose an action";
+ const notice=document.getElementById("mpTurnNotice"); if(notice) notice.textContent=(mpRoomData&&mpRoomData.status==="playing")?(mpMyTurn()?"YOUR TURN — choose your institution action":"WAITING — "+role.name+" is making its decision"):"";
  document.getElementById("turnDescription").innerHTML=
  `<strong>Mandate:</strong> ${role.mandate}<br><br>
  <strong>Institutional constraint:</strong> ${role.restriction}<br><br>
@@ -441,26 +466,18 @@ function renderChoices(){
   return `<button class="choice ${selected===i?"selected":""}" onclick="selectChoice(${i})">
   <h3>${a.name}</h3><p>${a.desc}</p><div class="cost">Cost: ${costs}</div></button>`;
  }).join("");
- document.getElementById("actionBtn").disabled=selected===null;
+ document.getElementById("actionBtn").disabled=selected===null||(mpRoomData&&mpRoomData.status==="playing"&&!mpMyTurn());
 }
 
 function selectChoice(i){selected=i;renderChoices();}
 
 function confirmAction(){
+ if(mpRoomData&&mpRoomData.status==="playing"&&!mpMyTurn()){alert("Not your institution's turn.");return;}
  if(selected===null)return;
- const role=activeRoles[turnIndex],action=role.actions[selected];
- if(!canPay(action.cost)){alert("Insufficient resources for this action. Choose another.");return;}
- pay(action.cost);applyEffect(action.effect);state.flags[action.flag]=true;
- addHistory(role.name+": "+action.name+" — "+action.note);
- selected=null;
- if(turnIndex+1<activeRoles.length){
-  turnIndex++;
-  show("handoffScreen");hide("gameScreen");
-  document.getElementById("handoffText").textContent=
-  "Decision completed by "+role.name+". Next: "+activeRoles[turnIndex].name+".";
- }else{
-  endRound();
- }
+ const role=activeRoles[turnIndex],action=role.actions[selected];if(!canPay(action.cost)){alert("Insufficient resources for this action. Choose another.");return;}
+ pay(action.cost);applyEffect(action.effect);state.flags[action.flag]=true;addHistory(role.name+": "+action.name+" — "+action.note);selected=null;
+ if(mpRoomData&&mpRoomData.status==="playing"){if(turnIndex+1<activeRoles.length){turnIndex++;renderRound();mpSave("playing");}else endRound();return;}
+ if(turnIndex+1<activeRoles.length){turnIndex++;show("handoffScreen");hide("gameScreen");document.getElementById("handoffText").textContent="Decision completed by "+role.name+". Next: "+activeRoles[turnIndex].name+".";}else endRound();
 }
 
 function canPay(cost){
@@ -557,8 +574,9 @@ function endRound(){
   d.coverage=clamp(d.coverage+Math.round((state.coverage-10)/8));
  });
  addHistory("ROUND "+(roundIndex+1)+" concluded. The crisis continues.");
- if(roundIndex===5){endGame();return;}
+ if(roundIndex===5){endGame();if(mpRoomData&&mpRoomData.status==="playing")mpSave("finished");return;}
  roundIndex++;turnIndex=0;selected=null;
+ if(mpRoomData&&mpRoomData.status==="playing"){renderRound();mpSave("playing");return;}
  show("handoffScreen");hide("gameScreen");
  document.getElementById("handoffText").textContent=
  "Round "+(roundIndex)+" completed. The next crisis begins: "+rounds[roundIndex].title+".";
